@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scentipen — Luxury Aromatherapy Gel Pens</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for subtle UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        lavender: {
+                            50: '#F5F3FF',
+                            100: '#EDE9FE',
+                            500: '#8B5CF6',
+                            600: '#7C3AED',
+                            900: '#4C1D95',
+                        },
+                        citrus: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                            900: '#78350F',
+                        },
+                        matcha: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            500: '#10B981',
+                            600: '#059669',
+                            900: '#064E3B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom dynamic CSS variables for live theme shifting */
+        :root {
+            --accent-primary: #8B5CF6;
+            --accent-light: #EDE9FE;
+            --accent-soft: #F5F3FF;
+            --accent-dark: #4C1D95;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAFAFA;
+            color: #18181B;
+            overflow-x: hidden;
+        }
+
+        .dynamic-bg-soft {
+            background-color: var(--accent-soft);
+            transition: background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dynamic-bg-light {
+            background-color: var(--accent-light);
+            transition: background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dynamic-bg-primary {
+            background-color: var(--accent-primary);
+            transition: background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dynamic-text-primary {
+            color: var(--accent-primary);
+            transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dynamic-border-primary {
+            border-color: var(--accent-primary);
+            transition: border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Subtle floating animation for hero pens */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+            50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
+        }
+
+        .pen-float-1 { --rot: -14deg; animation: floatSlow 5s ease-in-out infinite; }
+        .pen-float-2 { --rot: 0deg; animation: floatSlow 5.5s ease-in-out 0.6s infinite; }
+        .pen-float-3 { --rot: 14deg; animation: floatSlow 6s ease-in-out 1.2s infinite; }
+
+        /* Pen hover lift on product cards */
+        .pen-card:hover .pen-svg-wrapper {
+            transform: translateY(-8px) scale(1.04);
+        }
+        .pen-svg-wrapper {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F4F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4D4D8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A1A1AA;
+        }
+
+        /* Print styles for Official Receipt */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-receipt, #printable-receipt * {
+                visibility: visible;
+            }
+            #printable-receipt {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 20px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-zinc-900 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Sticky Glassmorphism Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-zinc-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center group" aria-label="ScentPen Home">
+                <div class="h-12 sm:h-14 w-36 sm:w-44 overflow-hidden flex items-center justify-start">
+                    <img src="logo.png" alt="ScentPen — Write with ease, Breathe in focus" class="w-full h-auto object-contain scale-[1.22] origin-left mix-blend-multiply group-hover:opacity-90 transition-opacity" onerror="this.outerHTML='<span class=\'font-serif text-2xl font-bold tracking-tight text-zinc-900\'>ScentPen<span class=\'dynamic-text-primary\'>.</span></span>'">
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-600">
+                <a href="#collection" class="hover:text-zinc-900 transition-colors">The 3 Pens</a>
+                <a href="#scent-pyramid" class="hover:text-zinc-900 transition-colors">Scent Notes & Specs</a>
+                <a href="#reviews" class="hover:text-zinc-900 transition-colors">Reviews</a>
+            </nav>
+
+            <!-- Action Buttons (Quick Theme Switcher + Cart Trigger) -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <!-- Interactive Scent Color Dots -->
+                <div class="hidden sm:flex items-center gap-1.5 bg-zinc-100 p-1.5 rounded-full border border-zinc-200/80" title="Switch Signature Scent Theme">
+                    <button onclick="setActiveTheme('lavender')" class="w-5 h-5 rounded-full bg-[#8B5CF6] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition-all theme-dot" data-theme="lavender" aria-label="Lavender Calm Theme"></button>
+                    <button onclick="setActiveTheme('citrus')" class="w-5 h-5 rounded-full bg-[#F59E0B] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition-all theme-dot" data-theme="citrus" aria-label="Citrus Zest Theme"></button>
+                    <button onclick="setActiveTheme('matcha')" class="w-5 h-5 rounded-full bg-[#10B981] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition-all theme-dot" data-theme="matcha" aria-label="Matcha Mint Theme"></button>
+                </div>
+
+                <!-- Cart Button -->
+                <button onclick="toggleCart(true)" class="relative flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-full text-sm font-medium transition-all shadow-sm active:scale-95">
+                    <i class="fa-solid fa-bag-shopping text-xs"></i>
+                    <span class="hidden sm:inline">Cart</span>
+                    <span id="nav-cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full dynamic-bg-primary text-white">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden pt-10 pb-20 lg:pt-16 lg:pb-28 dynamic-bg-soft border-b border-zinc-200/60">
+        <!-- Decorative Ambient Gradient Orbs -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full dynamic-bg-light blur-3xl opacity-80 pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full dynamic-bg-light blur-3xl opacity-70 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Left Copy Column -->
+                <div class="lg:col-span-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-zinc-200/80 shadow-xs text-xs font-semibold tracking-wide uppercase mb-6">
+                        <span class="w-2 h-2 rounded-full dynamic-bg-primary animate-pulse"></span>
+                        <span id="hero-badge-text" class="text-zinc-700">Infused Botanical Micro-Capsules</span>
+                    </div>
+
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-zinc-900 leading-[1.12] tracking-tight mb-6">
+                        Write with calm.<br>
+                        <span id="hero-highlight-text" class="dynamic-text-primary italic">Breathe in clarity.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-zinc-600 max-w-xl mx-auto lg:mx-0 leading-relaxed mb-8">
+                        Precision 0.5mm Japanese gel pens crafted with cold-pressed essential oil micro-capsules in the grip. Every stroke releases a subtle, grounding aroma designed for deep focus and mindful journaling.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                        <a href="#collection" class="w-full sm:w-auto px-7 py-3.5 rounded-full dynamic-bg-primary text-white font-semibold text-sm shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                            <span>Explore the 3 Pens</span>
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </a>
+                        <button onclick="addToCart('trio-set')" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200 font-semibold text-sm shadow-xs transition-all flex items-center justify-center gap-2">
+                            <span>Get The Trio Set — ₱220</span>
+                        </button>
+                    </div>
+
+                    <!-- Trust Metrics -->
+                    <div class="mt-10 pt-8 border-t border-zinc-200/80 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0">
+                        <div>
+                            <p class="text-xl sm:text-2xl font-bold text-zinc-900">0.5mm</p>
+                            <p class="text-xs text-zinc-500 mt-0.5">Smooth Gel Nib</p>
+                        </div>
+                        <div>
+                            <p class="text-xl sm:text-2xl font-bold text-zinc-900">100%</p>
+                            <p class="text-xs text-zinc-500 mt-0.5">Pure Essential Oils</p>
+                        </div>
+                        <div>
+                            <p class="text-xl sm:text-2xl font-bold text-zinc-900">Refillable</p>
+                            <p class="text-xs text-zinc-500 mt-0.5">Anodized Barrel</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Interactive 3-Pen Showcase Stage -->
+                <div class="lg:col-span-6">
+                    <div class="relative bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-white shadow-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Interactive Showcase — Click a Pen</span>
+                            <span id="active-pen-pill" class="px-3 py-1 rounded-full text-xs font-semibold dynamic-bg-light dynamic-text-primary">
+                                Lavender Calm
+                            </span>
+                        </div>
+
+                        <!-- 3 Pens Stage -->
+                        <div class="h-72 sm:h-80 flex items-center justify-center gap-6 sm:gap-10 my-2 select-none">
+                            
+                            <!-- Pen 1: Lavender Calm -->
+                            <button onclick="setActiveTheme('lavender')" class="group relative flex flex-col items-center focus:outline-none pen-float-1" aria-label="Select Lavender Calm Pen">
+                                <div class="w-14 sm:w-16 h-56 sm:h-64 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                                    <!-- Realistic Vector Pen: Lavender -->
+                                    <svg viewBox="0 0 60 280" class="w-full h-full drop-shadow-lg">
+                                        <!-- Clicker Button -->
+                                        <rect x="24" y="6" width="12" height="16" rx="4" fill="#7C3AED"/>
+                                        <!-- Metallic Clip -->
+                                        <path d="M38 34 H44 C46 34 47 36 47 38 V105 C47 108 44 110 41 110 H38" fill="none" stroke="#D4D4D8" stroke-width="3.5" stroke-linecap="round"/>
+                                        <!-- Upper Barrel -->
+                                        <rect x="20" y="20" width="20" height="125" rx="6" fill="url(#lavGrad)"/>
+                                        <!-- Aromatic Band Ring -->
+                                        <rect x="19.5" y="143" width="21" height="6" rx="2" fill="#E4E4E7"/>
+                                        <!-- Ergonomic Scented Grip -->
+                                        <rect x="20" y="149" width="20" height="72" rx="4" fill="#8B5CF6"/>
+                                        <!-- Grip Ridges -->
+                                        <line x1="22" y1="162" x2="38" y2="162" stroke="#EDE9FE" stroke-opacity="0.45" stroke-width="2"/>
+                                        <line x1="22" y1="172" x2="38" y2="172" stroke="#EDE9FE" stroke-opacity="0.45" stroke-width="2"/>
+                                        <line x1="22" y1="182" x2="38" y2="182" stroke="#EDE9FE" stroke-opacity="0.45" stroke-width="2"/>
+                                        <line x1="22" y1="192" x2="38" y2="192" stroke="#EDE9FE" stroke-opacity="0.45" stroke-width="2"/>
+                                        <line x1="22" y1="202" x2="38" y2="202" stroke="#EDE9FE" stroke-opacity="0.45" stroke-width="2"/>
+                                        <!-- Nose Cone -->
+                                        <path d="M20 221 L26 254 H34 L40 221 Z" fill="#E4E4E7"/>
+                                        <!-- 0.5mm Needle Tip -->
+                                        <rect x="28.5" y="254" width="3" height="12" fill="#71717A"/>
+                                        <circle cx="30" cy="267" r="1.5" fill="#4C1D95"/>
+                                        <defs>
+                                            <linearGradient id="lavGrad" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#DDD6FE"/>
+                                                <stop offset="45%" stop-color="#EDE9FE"/>
+                                                <stop offset="100%" stop-color="#C4B5FD"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span class="mt-2 text-xs font-semibold text-zinc-700 group-hover:text-[#7C3AED]">Lavender</span>
+                            </button>
+
+                            <!-- Pen 2: Citrus Zest -->
+                            <button onclick="setActiveTheme('citrus')" class="group relative flex flex-col items-center focus:outline-none pen-float-2" aria-label="Select Citrus Zest Pen">
+                                <div class="w-14 sm:w-16 h-60 sm:h-68 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                                    <!-- Realistic Vector Pen: Citrus -->
+                                    <svg viewBox="0 0 60 280" class="w-full h-full drop-shadow-lg">
+                                        <rect x="24" y="6" width="12" height="16" rx="4" fill="#D97706"/>
+                                        <path d="M38 34 H44 C46 34 47 36 47 38 V105 C47 108 44 110 41 110 H38" fill="none" stroke="#D4D4D8" stroke-width="3.5" stroke-linecap="round"/>
+                                        <rect x="20" y="20" width="20" height="125" rx="6" fill="url(#citGrad)"/>
+                                        <rect x="19.5" y="143" width="21" height="6" rx="2" fill="#E4E4E7"/>
+                                        <rect x="20" y="149" width="20" height="72" rx="4" fill="#F59E0B"/>
+                                        <line x1="22" y1="162" x2="38" y2="162" stroke="#FEF3C7" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="172" x2="38" y2="172" stroke="#FEF3C7" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="182" x2="38" y2="182" stroke="#FEF3C7" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="192" x2="38" y2="192" stroke="#FEF3C7" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="202" x2="38" y2="202" stroke="#FEF3C7" stroke-opacity="0.5" stroke-width="2"/>
+                                        <path d="M20 221 L26 254 H34 L40 221 Z" fill="#E4E4E7"/>
+                                        <rect x="28.5" y="254" width="3" height="12" fill="#71717A"/>
+                                        <circle cx="30" cy="267" r="1.5" fill="#78350F"/>
+                                        <defs>
+                                            <linearGradient id="citGrad" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#FDE68A"/>
+                                                <stop offset="45%" stop-color="#FEF3C7"/>
+                                                <stop offset="100%" stop-color="#FCD34D"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span class="mt-2 text-xs font-semibold text-zinc-700 group-hover:text-[#D97706]">Citrus</span>
+                            </button>
+
+                            <!-- Pen 3: Matcha Mint -->
+                            <button onclick="setActiveTheme('matcha')" class="group relative flex flex-col items-center focus:outline-none pen-float-3" aria-label="Select Matcha Mint Pen">
+                                <div class="w-14 sm:w-16 h-56 sm:h-64 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                                    <!-- Realistic Vector Pen: Matcha -->
+                                    <svg viewBox="0 0 60 280" class="w-full h-full drop-shadow-lg">
+                                        <rect x="24" y="6" width="12" height="16" rx="4" fill="#059669"/>
+                                        <path d="M38 34 H44 C46 34 47 36 47 38 V105 C47 108 44 110 41 110 H38" fill="none" stroke="#D4D4D8" stroke-width="3.5" stroke-linecap="round"/>
+                                        <rect x="20" y="20" width="20" height="125" rx="6" fill="url(#matGrad)"/>
+                                        <rect x="19.5" y="143" width="21" height="6" rx="2" fill="#E4E4E7"/>
+                                        <rect x="20" y="149" width="20" height="72" rx="4" fill="#10B981"/>
+                                        <line x1="22" y1="162" x2="38" y2="162" stroke="#D1FAE5" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="172" x2="38" y2="172" stroke="#D1FAE5" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="182" x2="38" y2="182" stroke="#D1FAE5" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="192" x2="38" y2="192" stroke="#D1FAE5" stroke-opacity="0.5" stroke-width="2"/>
+                                        <line x1="22" y1="202" x2="38" y2="202" stroke="#D1FAE5" stroke-opacity="0.5" stroke-width="2"/>
+                                        <path d="M20 221 L26 254 H34 L40 221 Z" fill="#E4E4E7"/>
+                                        <rect x="28.5" y="254" width="3" height="12" fill="#71717A"/>
+                                        <circle cx="30" cy="267" r="1.5" fill="#064E3B"/>
+                                        <defs>
+                                            <linearGradient id="matGrad" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#A7F3D0"/>
+                                                <stop offset="45%" stop-color="#D1FAE5"/>
+                                                <stop offset="100%" stop-color="#6EE7B7"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span class="mt-2 text-xs font-semibold text-zinc-700 group-hover:text-[#059669]">Matcha</span>
+                            </button>
+
+                        </div>
+
+                        <!-- Dynamic Live Scent Preview Footer inside Showcase Card -->
+                        <div id="hero-scent-preview" class="mt-4 pt-4 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p id="preview-title" class="text-sm font-bold text-zinc-900">Lavender Calm — 0.5mm Gel</p>
+                                <p id="preview-notes" class="text-xs text-zinc-500">Notes: French Lavender, Chamomile Blossom, White Cedar</p>
+                            </div>
+                            <button id="preview-quick-add" onclick="addToCart('lavender-calm')" class="px-4 py-2 rounded-xl dynamic-bg-primary text-white text-xs font-semibold hover:opacity-90 transition-opacity shrink-0">
+                                + Add ₱80
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCT COLLECTION SECTION (THE 3 PENS + TRIO BUNDLE) -->
+    <section id="collection" class="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-bold uppercase tracking-widest dynamic-text-primary">The Signature Trio</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-zinc-900 mt-2 mb-4">Choose Your Scented Companion</h2>
+            <p class="text-zinc-600 text-sm sm:text-base">
+                Each Scentipen matches its barrel hue to a bespoke botanical formulation and archival-grade pigmented gel ink.
+            </p>
+        </div>
+
+        <!-- 3 Individual Pen Cards Grid -->
+        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <!-- Rendered dynamically via JavaScript for clean state syncing -->
+        </div>
+
+        <!-- Featured Bundle Banner: The Complete Trio Set -->
+        <div class="rounded-3xl bg-zinc-900 text-white p-8 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
+            <!-- Subtle colored accent bars matching the 3 pens -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 flex">
+                <div class="flex-1 bg-[#8B5CF6]"></div>
+                <div class="flex-1 bg-[#F59E0B]"></div>
+                <div class="flex-1 bg-[#10B981]"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-semibold mb-4">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Best Value — Save ₱20</span>
+                    </div>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold mb-3">The Scentipen Complete Trio Box</h3>
+                    <p class="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed mb-6">
+                        Experience all three signature aromatherapy pens—<span class="text-[#C4B5FD] font-medium">Lavender Calm</span>, <span class="text-[#FCD34D] font-medium">Citrus Zest</span>, and <span class="text-[#6EE7B7] font-medium">Matcha Mint</span>—housed in a magnetic keepsake presentation box with 3 bonus ink refills.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-400"></i> All 3 Scented Pens</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-400"></i> 3 Extra 0.5mm Refills</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-400"></i> Gift-Ready Keepsake Case</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4 border-t lg:border-t-0 lg:border-l border-zinc-800 pt-6 lg:pt-0 lg:pl-8">
+                    <div class="lg:text-right">
+                        <span class="text-sm text-zinc-400 line-through">₱240</span>
+                        <div class="text-3xl sm:text-4xl font-bold text-white">₱220</div>
+                        <span class="text-xs text-emerald-400 font-medium">Add 1 more pen for Free Shipping</span>
+                    </div>
+                    <button onclick="addToCart('trio-set')" class="w-full sm:w-auto lg:w-full px-6 py-3.5 rounded-2xl bg-white hover:bg-zinc-100 text-zinc-900 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-md active:scale-95">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span>Add Trio Set to Cart</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE SCENT PYRAMID & TECHNICAL SPECS SECTION -->
+    <section id="scent-pyramid" class="py-20 bg-white border-y border-zinc-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Left: Interactive Olfactory Pyramid Selector -->
+                <div class="lg:col-span-6">
+                    <span class="text-xs font-bold uppercase tracking-widest dynamic-text-primary">Aromatherapy Engineering</span>
+                    <h2 class="font-serif text-3xl font-bold text-zinc-900 mt-2 mb-4">Olfactory Scent Pyramid</h2>
+                    <p class="text-zinc-600 text-sm mb-6">
+                        Select a pen formulation below to inspect how its cold-pressed essential oils evolve while you write.
+                    </p>
+
+                    <!-- Selector Pills -->
+                    <div class="flex flex-wrap gap-2 mb-8">
+                        <button onclick="setActiveTheme('lavender')" id="tab-lavender" class="px-4 py-2 rounded-full text-xs font-semibold border transition-all bg-[#8B5CF6] text-white border-[#8B5CF6]">
+                            Lavender Calm
+                        </button>
+                        <button onclick="setActiveTheme('citrus')" id="tab-citrus" class="px-4 py-2 rounded-full text-xs font-semibold border border-zinc-200 text-zinc-600 hover:border-zinc-300 transition-all">
+                            Citrus Zest
+                        </button>
+                        <button onclick="setActiveTheme('matcha')" id="tab-matcha" class="px-4 py-2 rounded-full text-xs font-semibold border border-zinc-200 text-zinc-600 hover:border-zinc-300 transition-all">
+                            Matcha Mint
+                        </button>
+                    </div>
+
+                    <!-- Pyramid Tier Cards -->
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl dynamic-bg-soft border border-zinc-200/60 transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider dynamic-text-primary">Top Notes (First Impression)</span>
+                                <i class="fa-solid fa-wind dynamic-text-primary text-sm"></i>
+                            </div>
+                            <p id="pyramid-top" class="font-semibold text-zinc-900 text-base">French Bergamot & Crushed Lavender Buds</p>
+                            <p class="text-xs text-zinc-500 mt-1">Released immediately upon uncapping and gripping the soft-touch barrel.</p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl dynamic-bg-soft border border-zinc-200/60 transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider dynamic-text-primary">Heart Notes (Sustained Focus)</span>
+                                <i class="fa-solid fa-droplet dynamic-text-primary text-sm"></i>
+                            </div>
+                            <p id="pyramid-heart" class="font-semibold text-zinc-900 text-base">Roman Chamomile & Clary Sage</p>
+                            <p class="text-xs text-zinc-500 mt-1">Activated by natural hand warmth during extended note-taking sessions.</p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl dynamic-bg-soft border border-zinc-200/60 transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider dynamic-text-primary">Base Notes (Lingering Calm)</span>
+                                <i class="fa-solid fa-leaf dynamic-text-primary text-sm"></i>
+                            </div>
+                            <p id="pyramid-base" class="font-semibold text-zinc-900 text-base">Atlas Cedarwood & Soft White Musk</p>
+                            <p class="text-xs text-zinc-500 mt-1">Leaves a subtle, comforting trace on your stationery pages.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Ergonomic & Ink Engineering Specs -->
+                <div class="lg:col-span-6 bg-zinc-50 rounded-3xl p-7 sm:p-9 border border-zinc-200/80">
+                    <h3 class="font-serif text-2xl font-bold text-zinc-900 mb-6">Crafted for Effortless Writing</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-2xs">
+                            <div class="w-10 h-10 rounded-xl dynamic-bg-light dynamic-text-primary flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </div>
+                            <h4 class="font-bold text-zinc-900 text-sm mb-1">0.5mm Twin-Ball Tip</h4>
+                            <p class="text-xs text-zinc-500 leading-relaxed">Zero skipping or ink pooling. Dries in under 1.5 seconds—ideal for left-handed writers.</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-2xs">
+                            <div class="w-10 h-10 rounded-xl dynamic-bg-light dynamic-text-primary flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-spa"></i>
+                            </div>
+                            <h4 class="font-bold text-zinc-900 text-sm mb-1">Micro-Scent Grip</h4>
+                            <p class="text-xs text-zinc-500 leading-relaxed">Porous silicone-infused grip holds essential oil micro-beads for up to 6 months of daily use.</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-2xs">
+                            <div class="w-10 h-10 rounded-xl dynamic-bg-light dynamic-text-primary flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </div>
+                            <h4 class="font-bold text-zinc-900 text-sm mb-1">16.5g Balanced Weight</h4>
+                            <p class="text-xs text-zinc-500 leading-relaxed">Low center-of-gravity brass nose cone prevents wrist fatigue during long study or journaling hours.</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-2xs">
+                            <div class="w-10 h-10 rounded-xl dynamic-bg-light dynamic-text-primary flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-recycle"></i>
+                            </div>
+                            <h4 class="font-bold text-zinc-900 text-sm mb-1">Eco-Refillable System</h4>
+                            <p class="text-xs text-zinc-500 leading-relaxed">Compatible with standard G2-style 0.5mm gel refills so your Scentipen barrel lasts for years.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOMER REVIEWS SECTION -->
+    <section id="reviews" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest dynamic-text-primary">Verified Writers</span>
+                <h2 class="font-serif text-3xl font-bold text-zinc-900 mt-2">Loved by Journalers & Creatives</h2>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-zinc-200 shadow-2xs">
+                <div class="flex text-amber-400 text-xs">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <span class="text-xs font-bold text-zinc-800">4.9 / 5.0</span>
+                <span class="text-xs text-zinc-400">(320+ reviews)</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-2xs">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EDE9FE] text-[#7C3AED]">Lavender Calm</span>
+                    <span class="text-xs text-zinc-400">2 days ago</span>
+                </div>
+                <p class="text-sm text-zinc-700 leading-relaxed mb-4">
+                    "I use the Lavender Calm pen every night before bed for my gratitude journal. The scent isn't overpowering at all—just a gentle, spa-like aroma when you hold it."
+                </p>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-[#8B5CF6] text-white font-bold text-xs flex items-center justify-center">FP</div>
+                    <div>
+                        <p class="text-xs font-bold text-zinc-900">Frances Paras</p>
+                        <p class="text-[11px] text-zinc-400">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-2xs">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#D97706]">Citrus Zest</span>
+                    <span class="text-xs text-zinc-400">1 week ago</span>
+                </div>
+                <p class="text-sm text-zinc-700 leading-relaxed mb-4">
+                    "Citrus Zest is my go-to for morning planning and client meetings. The 0.5mm gel glides effortlessly on fountain-pen paper and the orange-bergamot scent wakes me right up."
+                </p>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-[#F59E0B] text-white font-bold text-xs flex items-center justify-center">CB</div>
+                    <div>
+                        <p class="text-xs font-bold text-zinc-900">Claire Baldano</p>
+                        <p class="text-[11px] text-zinc-400">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-2xs">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#D1FAE5] text-[#059669]">Matcha Mint</span>
+                    <span class="text-xs text-zinc-400">2 weeks ago</span>
+                </div>
+                <p class="text-sm text-zinc-700 leading-relaxed mb-4">
+                    "Ordered the Trio Set and Matcha Mint instantly became my favorite! The cool peppermint finish helps me stay locked in during marathon study sessions."
+                </p>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-[#10B981] text-white font-bold text-xs flex items-center justify-center">JM</div>
+                    <div>
+                        <p class="text-xs font-bold text-zinc-900">Julia Macapagal</p>
+                        <p class="text-[11px] text-zinc-400">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-zinc-950 text-zinc-400 py-12 border-t border-zinc-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+                <div class="bg-white px-3.5 py-1.5 rounded-2xl shadow-xs inline-flex items-center justify-center">
+                    <div class="h-10 w-36 overflow-hidden flex items-center justify-center">
+                        <img src="logo.png" alt="ScentPen — Write with ease, Breathe in focus" class="w-full h-auto object-contain scale-[1.22] mix-blend-multiply" onerror="this.outerHTML='<span class=\'font-serif text-xl font-bold text-zinc-900\'>ScentPen</span>'">
+                    </div>
+                </div>
+                <span class="text-xs text-zinc-500">© 2026 ScentPen Botanical Stationery</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs">
+                <a href="#collection" class="hover:text-white transition-colors">Collection</a>
+                <a href="#scent-pyramid" class="hover:text-white transition-colors">Scent Notes</a>
+                <button onclick="toggleCart(true)" class="hover:text-white transition-colors">Shopping Cart</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OVER SHOPPING CART DRAWER -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-6 py-5 border-b border-zinc-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bag-shopping dynamic-text-primary"></i>
+                <h3 class="font-serif text-xl font-bold text-zinc-900">Your Cart</h3>
+                <span id="drawer-count-label" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">0 items</span>
+            </div>
+            <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-500 transition-colors" aria-label="Close Cart">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Free Shipping Progress Bar -->
+        <div class="px-6 py-3 dynamic-bg-soft border-b border-zinc-200/60">
+            <p id="shipping-progress-text" class="text-xs font-medium text-zinc-700 mb-1.5">
+                Add ₱300 more for <span class="font-bold">FREE Standard Shipping</span>!
+            </p>
+            <div class="w-full h-1.5 bg-zinc-200/80 rounded-full overflow-hidden">
+                <div id="shipping-progress-bar" class="h-full dynamic-bg-primary transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Cart Footer Summary -->
+        <div id="cart-footer" class="p-6 border-t border-zinc-200 bg-zinc-50">
+            <div class="space-y-2 text-sm mb-4">
+                <div class="flex justify-between text-zinc-600">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal" class="font-medium text-zinc-900">₱0.00</span>
+                </div>
+                <div class="flex justify-between text-zinc-600">
+                    <span>Shipping</span>
+                    <span id="cart-shipping" class="font-medium text-zinc-900">₱60.00</span>
+                </div>
+                <div class="flex justify-between text-base font-bold text-zinc-900 pt-2 border-t border-zinc-200">
+                    <span>Total</span>
+                    <span id="cart-total">₱0.00</span>
+                </div>
+            </div>
+
+            <button id="checkout-btn" onclick="openCheckoutModal()" disabled class="w-full py-3.5 px-6 rounded-2xl dynamic-bg-primary text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+                <span>Proceed to Information & Checkout</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- CUSTOMER INFORMATION & CHECKOUT MODAL -->
+    <!-- ===================================================================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/50 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-zinc-200 overflow-hidden my-8 animate-fadeIn">
+            <!-- Modal Header -->
+            <div class="px-6 sm:px-8 py-5 border-b border-zinc-200 flex items-center justify-between dynamic-bg-soft">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider dynamic-text-primary">Step 1 of 2</span>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-zinc-900">Delivery Information & Payment</h3>
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-white hover:bg-zinc-100 flex items-center justify-center text-zinc-500 shadow-2xs transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Checkout Form -->
+            <form id="checkout-form" onsubmit="handlePlaceOrder(event)" class="p-6 sm:p-8 space-y-6 max-h-[80vh] overflow-y-auto">
+                
+                <!-- Contact Details -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Customer Contact</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Full Name *</label>
+                            <input type="text" id="cust-name" required placeholder="e.g., Sofia Mendoza" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Phone Number *</label>
+                            <input type="tel" id="cust-phone" required placeholder="e.g., 0917 123 4567" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Email Address (for Receipt) *</label>
+                            <input type="email" id="cust-email" required placeholder="sofia@example.com" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Shipping Destination</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Street Address / Condo / Barangay *</label>
+                            <input type="text" id="cust-address" required placeholder="Unit 4B, Maple Residences, San Isidro" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">City / Municipality *</label>
+                            <input type="text" id="cust-city" required placeholder="Cainta, Rizal" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Postal Code *</label>
+                            <input type="text" id="cust-zip" required placeholder="1900" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Payment Method</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="GCash / E-Wallet" checked class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border border-zinc-200 peer-checked:border-zinc-900 peer-checked:bg-zinc-50 transition-all flex items-center gap-3">
+                                <i class="fa-solid fa-wallet text-blue-600"></i>
+                                <div>
+                                    <p class="text-xs font-bold text-zinc-900">GCash / Maya</p>
+                                    <p class="text-[11px] text-zinc-500">Instant E-Wallet</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="Credit / Debit Card" class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border border-zinc-200 peer-checked:border-zinc-900 peer-checked:bg-zinc-50 transition-all flex items-center gap-3">
+                                <i class="fa-regular fa-credit-card text-purple-600"></i>
+                                <div>
+                                    <p class="text-xs font-bold text-zinc-900">Credit Card</p>
+                                    <p class="text-[11px] text-zinc-500">Visa / Mastercard</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="Cash on Delivery (COD)" class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border border-zinc-200 peer-checked:border-zinc-900 peer-checked:bg-zinc-50 transition-all flex items-center gap-3">
+                                <i class="fa-solid fa-truck-fast text-emerald-600"></i>
+                                <div>
+                                    <p class="text-xs font-bold text-zinc-900">Cash on Delivery</p>
+                                    <p class="text-[11px] text-zinc-500">Pay upon arrival</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Order Summary Mini-Box -->
+                <div class="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-zinc-500">Total Amount Payable</p>
+                        <p id="checkout-modal-total" class="text-xl font-bold text-zinc-900">₱0.00</p>
+                    </div>
+                    <button type="submit" class="px-7 py-3.5 rounded-2xl dynamic-bg-primary text-white font-bold text-sm shadow-md hover:opacity-95 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-xs"></i>
+                        <span>Place Order Now</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- OFFICIAL ORDER RECEIPT MODAL -->
+    <!-- ===================================================================== -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs overflow-y-auto">
+        <div id="printable-receipt" class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-zinc-200 overflow-hidden my-8">
+            
+            <!-- Top Color Accent Strip -->
+            <div class="h-2 flex">
+                <div class="flex-1 bg-[#8B5CF6]"></div>
+                <div class="flex-1 bg-[#F59E0B]"></div>
+                <div class="flex-1 bg-[#10B981]"></div>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <!-- Receipt Brand & Status -->
+                <div class="text-center border-b border-dashed border-zinc-300 pb-6">
+                    <div class="h-14 w-44 mx-auto mb-2 overflow-hidden flex items-center justify-center">
+                        <img src="logo.png" alt="ScentPen — Write with ease, Breathe in focus" class="w-full h-auto object-contain scale-[1.22] mix-blend-multiply" onerror="this.outerHTML='<span class=\'font-serif text-2xl font-bold text-zinc-900\'>ScentPen</span>'">
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Order Confirmed</span>
+                    </div>
+                    <p class="text-xs text-zinc-500">Thank you for choosing ScentPen Botanical Stationery.</p>
+                    
+                    <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-100 text-xs font-mono font-bold text-zinc-800">
+                        <span>ORDER ID:</span>
+                        <span id="receipt-order-id">#SCP-2026-8492</span>
+                    </div>
+                    <p id="receipt-date" class="text-[11px] text-zinc-400 mt-1.5">December 7, 2026 • 4:15 PM</p>
+                </div>
+
+                <!-- Customer & Delivery Info Block -->
+                <div class="py-4 border-b border-dashed border-zinc-300 text-xs space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Customer:</span>
+                        <span id="receipt-name" class="font-semibold text-zinc-900 text-right">—</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Contact:</span>
+                        <span id="receipt-contact" class="font-medium text-zinc-800 text-right">—</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-zinc-500 shrink-0">Deliver To:</span>
+                        <span id="receipt-address" class="font-medium text-zinc-800 text-right">—</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Payment Method:</span>
+                        <span id="receipt-payment" class="font-semibold text-zinc-900 text-right">—</span>
+                    </div>
+                </div>
+
+                <!-- Itemized Purchase Breakdown -->
+                <div class="py-4 border-b border-dashed border-zinc-300">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-3">Purchased Items</p>
+                    <div id="receipt-items-list" class="space-y-2.5 text-xs">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="py-4 space-y-1.5 text-xs">
+                    <div class="flex justify-between text-zinc-600">
+                        <span>Subtotal</span>
+                        <span id="receipt-subtotal" class="font-medium text-zinc-900">₱0.00</span>
+                    </div>
+                    <div class="flex justify-between text-zinc-600">
+                        <span>Shipping Fee</span>
+                        <span id="receipt-shipping" class="font-medium text-zinc-900">₱0.00</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-zinc-900 pt-2 border-t border-zinc-200">
+                        <span>Grand Total Paid</span>
+                        <span id="receipt-grand-total" class="dynamic-text-primary">₱0.00</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Hidden when printing) -->
+                <div class="mt-4 pt-4 border-t border-zinc-100 flex flex-col sm:flex-row gap-3 no-print">
+                    <button onclick="window.print()" class="flex-1 py-3 px-4 rounded-2xl border border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print / Save PDF Receipt</span>
+                    </button>
+                    <button onclick="finishAndResetOrder()" class="flex-1 py-3 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                        <span>Continue Shopping</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & STATE MANAGEMENT -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. PRODUCT CATALOG DATA (Color-matched to the 3 signature pens)
+        const PRODUCTS = [
+            {
+                id: 'lavender-calm',
+                themeKey: 'lavender',
+                name: 'Lavender Calm',
+                subtitle: 'Relaxing Botanical Gel Pen',
+                price: 80,
+                inkColorName: 'Deep Violet-Black Ink (0.5mm)',
+                primaryHex: '#8B5CF6',
+                darkHex: '#7C3AED',
+                lightHex: '#EDE9FE',
+                softHex: '#F5F3FF',
+                gradStart: '#DDD6FE',
+                gradMid: '#EDE9FE',
+                gradEnd: '#C4B5FD',
+                badge: 'Evening & Journaling',
+                description: 'Infused with cold-pressed French lavender and Roman chamomile to quiet racing thoughts during late-night journaling.',
+                notesSummary: 'French Lavender, Chamomile Blossom, White Cedar',
+                pyramid: {
+                    top: 'French Bergamot & Crushed Lavender Buds',
+                    heart: 'Roman Chamomile & Clary Sage',
+                    base: 'Atlas Cedarwood & Soft White Musk'
+                }
+            },
+            {
+                id: 'citrus-zest',
+                themeKey: 'citrus',
+                name: 'Citrus Zest',
+                subtitle: 'Energizing Sweet Orange Gel Pen',
+                price: 80,
+                inkColorName: 'Warm Espresso-Black Ink (0.5mm)',
+                primaryHex: '#F59E0B',
+                darkHex: '#D97706',
+                lightHex: '#FEF3C7',
+                softHex: '#FFFBEB',
+                gradStart: '#FDE68A',
+                gradMid: '#FEF3C7',
+                gradEnd: '#FCD34D',
+                badge: 'Morning Focus',
+                description: 'Bright Valencia orange peel and Calabrian bergamot uplift mood and spark creative momentum for daily task lists.',
+                notesSummary: 'Sweet Valencia Orange, Bergamot, Neroli',
+                pyramid: {
+                    top: 'Zested Valencia Orange & Mandarin',
+                    heart: 'Calabrian Bergamot & Neroli Blossom',
+                    base: 'Sun-Warmed Amber & Petitgrain'
+                }
+            },
+            {
+                id: 'matcha-mint',
+                themeKey: 'matcha',
+                name: 'Matcha Mint',
+                subtitle: 'Grounding Uji Matcha & Peppermint Pen',
+                price: 80,
+                inkColorName: 'Forest Charcoal-Black Ink (0.5mm)',
+                primaryHex: '#10B981',
+                darkHex: '#059669',
+                lightHex: '#D1FAE5',
+                softHex: '#ECFDF5',
+                gradStart: '#A7F3D0',
+                gradMid: '#D1FAE5',
+                gradEnd: '#6EE7B7',
+                badge: 'Deep Study',
+                description: 'Earthy ceremonial Uji matcha balanced with crisp garden peppermint for cool, sustained mental clarity.',
+                notesSummary: 'Ceremonial Matcha, Cool Peppermint, Bamboo',
+                pyramid: {
+                    top: 'Crushed Garden Peppermint & Eucalyptus Leaf',
+                    heart: 'Ceremonial Uji Matcha & Green Tea',
+                    base: 'Steamed Hinoki Wood & Fresh Bamboo'
+                }
+            }
+        ];
+
+        const TRIO_BUNDLE = {
+            id: 'trio-set',
+            name: 'The Scentipen Complete Trio Box',
+            subtitle: 'Lavender + Citrus + Matcha + 3 Refills',
+            price: 220,
+            primaryHex: '#18181B',
+            lightHex: '#F4F4F5'
+        };
+
+        // Free shipping threshold in PHP (4 pens = ₱320 unlocks free shipping)
+        const FREE_SHIPPING_THRESHOLD = 300;
+        const STANDARD_SHIPPING_FEE = 50;
+
+        // Application State
+        let activeTheme = 'lavender';
+        let cart = []; // Array of { id, name, price, qty, primaryHex, lightHex }
+
+        // 2. THEME SWITCHER LOGIC (Updates CSS custom properties & preview text)
+        function setActiveTheme(themeKey) {
+            const product = PRODUCTS.find(p => p.themeKey === themeKey);
+            if (!product) return;
+
+            activeTheme = themeKey;
+            const root = document.documentElement;
+            root.style.setProperty('--accent-primary', product.primaryHex);
+            root.style.setProperty('--accent-light', product.lightHex);
+            root.style.setProperty('--accent-soft', product.softHex);
+
+            // Update Hero Showcase pill & quick-add info
+            document.getElementById('active-pen-pill').textContent = product.name;
+            document.getElementById('preview-title').textContent = `${product.name} — 0.5mm Gel`;
+            document.getElementById('preview-notes').textContent = `Notes: ${product.notesSummary}`;
+            const quickAddBtn = document.getElementById('preview-quick-add');
+            quickAddBtn.setAttribute('onclick', `addToCart('${product.id}')`);
+            quickAddBtn.textContent = `+ Add ₱${product.price}`;
+
+            // Update Olfactory Pyramid section
+            document.getElementById('pyramid-top').textContent = product.pyramid.top;
+            document.getElementById('pyramid-heart').textContent = product.pyramid.heart;
+            document.getElementById('pyramid-base').textContent = product.pyramid.base;
+
+            // Update Pyramid Selector Tabs styling
+            ['lavender', 'citrus', 'matcha'].forEach(key => {
+                const tab = document.getElementById(`tab-${key}`);
+                const p = PRODUCTS.find(item => item.themeKey === key);
+                if (key === themeKey) {
+                    tab.style.backgroundColor = p.primaryHex;
+                    tab.style.borderColor = p.primaryHex;
+                    tab.style.color = '#FFFFFF';
+                } else {
+                    tab.style.backgroundColor = 'transparent';
+                    tab.style.borderColor = '#E4E4E7';
+                    tab.style.color = '#52525B';
+                }
+            });
+
+            // Highlight navbar theme dot
+            document.querySelectorAll('.theme-dot').forEach(dot => {
+                if (dot.dataset.theme === themeKey) {
+                    dot.classList.add('ring-zinc-900', 'scale-110');
+                } else {
+                    dot.classList.remove('ring-zinc-900', 'scale-110');
+                }
+            });
+        }
+
+        // 3. RENDER COLOR-COORDINATED 3-PEN PRODUCT CARDS
+        function renderProductCards() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = PRODUCTS.map(pen => `
+                <div onmouseover="setActiveTheme('${pen.themeKey}')" class="pen-card group rounded-3xl bg-white border border-zinc-200/90 hover:border-transparent shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+                    
+                    <!-- Color-Coordinated Pen Visual Header -->
+                    <div style="background-color: ${pen.softHex};" class="relative pt-8 pb-6 px-6 flex flex-col items-center justify-center border-b border-zinc-100">
+                        <span style="background-color: ${pen.lightHex}; color: ${pen.darkHex};" class="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide">
+                            ${pen.badge}
+                        </span>
+                        <span class="absolute top-4 right-4 text-sm font-bold text-zinc-900">₱${pen.price}</span>
+
+                        <!-- Custom Color-Matched SVG Pen Illustration -->
+                        <div class="pen-svg-wrapper h-48 w-16 flex items-center justify-center my-2">
+                            <svg viewBox="0 0 60 280" class="w-full h-full drop-shadow-md">
+                                <rect x="24" y="6" width="12" height="16" rx="4" fill="${pen.darkHex}"/>
+                                <path d="M38 34 H44 C46 34 47 36 47 38 V105 C47 108 44 110 41 110 H38" fill="none" stroke="#D4D4D8" stroke-width="3.5" stroke-linecap="round"/>
+                                <rect x="20" y="20" width="20" height="125" rx="6" fill="url(#cardGrad-${pen.id})"/>
+                                <rect x="19.5" y="143" width="21" height="6" rx="2" fill="#E4E4E7"/>
+                                <rect x="20" y="149" width="20" height="72" rx="4" fill="${pen.primaryHex}"/>
+                                <line x1="22" y1="162" x2="38" y2="162" stroke="${pen.lightHex}" stroke-opacity="0.55" stroke-width="2"/>
+                                <line x1="22" y1="172" x2="38" y2="172" stroke="${pen.lightHex}" stroke-opacity="0.55" stroke-width="2"/>
+                                <line x1="22" y1="182" x2="38" y2="182" stroke="${pen.lightHex}" stroke-opacity="0.55" stroke-width="2"/>
+                                <line x1="22" y1="192" x2="38" y2="192" stroke="${pen.lightHex}" stroke-opacity="0.55" stroke-width="2"/>
+                                <line x1="22" y1="202" x2="38" y2="202" stroke="${pen.lightHex}" stroke-opacity="0.55" stroke-width="2"/>
+                                <path d="M20 221 L26 254 H34 L40 221 Z" fill="#E4E4E7"/>
+                                <rect x="28.5" y="254" width="3" height="12" fill="#71717A"/>
+                                <circle cx="30" cy="267" r="1.5" fill="${pen.darkHex}"/>
+                                <defs>
+                                    <linearGradient id="cardGrad-${pen.id}" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="${pen.gradStart}"/>
+                                        <stop offset="45%" stop-color="${pen.gradMid}"/>
+                                        <stop offset="100%" stop-color="${pen.gradEnd}"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Card Body Details -->
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span style="background-color: ${pen.primaryHex};" class="w-2.5 h-2.5 rounded-full"></span>
+                                <h3 class="font-serif text-xl font-bold text-zinc-900">${pen.name}</h3>
+                            </div>
+                            <p class="text-xs font-medium text-zinc-400 mb-3">${pen.inkColorName}</p>
+                            <p class="text-sm text-zinc-600 leading-relaxed mb-4">${pen.description}</p>
+                            
+                            <div style="background-color: ${pen.softHex};" class="p-3 rounded-xl mb-5">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-0.5">Key Aroma Notes</p>
+                                <p style="color: ${pen.darkHex};" class="text-xs font-semibold">${pen.notesSummary}</p>
+                            </div>
+                        </div>
+
+                        <button onclick="addToCart('${pen.id}')" style="background-color: ${pen.primaryHex};" class="w-full py-3 px-5 rounded-2xl text-white font-semibold text-sm shadow-xs hover:opacity-90 active:scale-98 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Add to Cart — ₱${pen.price}</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 4. SHOPPING CART OPERATIONS
+        function getCatalogItem(id) {
+            if (id === TRIO_BUNDLE.id) return TRIO_BUNDLE;
+            return PRODUCTS.find(p => p.id === id);
+        }
+
+        function addToCart(productId) {
+            const item = getCatalogItem(productId);
+            if (!item) return;
+
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    qty: 1,
+                    primaryHex: item.primaryHex,
+                    lightHex: item.lightHex
+                });
+            }
+
+            updateCartUI();
+            showToast(`Added "${item.name}" to your cart!`);
+        }
+
+        function updateQuantity(productId, delta) {
+            const index = cart.findIndex(c => c.id === productId);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(c => c.id !== productId);
+            updateCartUI();
+        }
+
+        function calculateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shipping = subtotal === 0 ? 0 : (subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE);
+            const total = subtotal + shipping;
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            return { subtotal, shipping, total, totalItems };
+        }
+
+        function formatPHP(amount) {
+            return '₱' + amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function updateCartUI() {
+            const { subtotal, shipping, total, totalItems } = calculateTotals();
+
+            // Update Navbar & Drawer Badges
+            document.getElementById('nav-cart-badge').textContent = totalItems;
+            document.getElementById('drawer-count-label').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+
+            // Update Free Shipping Progress
+            const progressPct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+            document.getElementById('shipping-progress-bar').style.width = `${progressPct}%`;
+            const progressText = document.getElementById('shipping-progress-text');
+            if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+                progressText.innerHTML = `<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check mr-1"></i> You unlocked FREE Standard Shipping!</span>`;
+            } else {
+                const remaining = FREE_SHIPPING_THRESHOLD - subtotal;
+                progressText.innerHTML = `Add <span class="font-bold">${formatPHP(remaining)}</span> more for <span class="font-bold">FREE Shipping</span>!`;
+            }
+
+            // Render Cart Items
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center text-2xl mb-4">
+                            <i class="fa-solid fa-pen-fancy"></i>
+                        </div>
+                        <p class="font-serif text-lg font-bold text-zinc-900">Your cart is empty</p>
+                        <p class="text-xs text-zinc-500 max-w-xs mt-1 mb-6">Explore our Lavender, Citrus, and Matcha aromatherapy pens to start your mindful writing ritual.</p>
+                        <button onclick="toggleCart(false)" class="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-semibold">
+                            Browse Collection
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between gap-4 p-3.5 rounded-2xl border border-zinc-200/80 bg-white">
+                        <div class="flex items-center gap-3.5">
+                            <div style="background-color: ${item.lightHex}; color: ${item.primaryHex};" class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0">
+                                <i class="fa-solid fa-pen"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-zinc-900">${item.name}</h4>
+                                <p class="text-xs text-zinc-500">${formatPHP(item.price)} each</p>
+                                <!-- Quantity Stepper -->
+                                <div class="flex items-center gap-2 mt-2">
+                                    <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 rounded-lg border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-xs font-bold text-zinc-700">-</button>
+                                    <span class="text-xs font-bold text-zinc-900 min-w-[18px] text-center">${item.qty}</span>
+                                    <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 rounded-lg border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-xs font-bold text-zinc-700">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-end justify-between self-stretch">
+                            <button onclick="removeFromCart('${item.id}')" class="text-zinc-400 hover:text-red-500 text-xs transition-colors" title="Remove item">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                            <span class="text-sm font-bold text-zinc-900">${formatPHP(item.price * item.qty)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Update Totals & Checkout Button State
+            document.getElementById('cart-subtotal').textContent = formatPHP(subtotal);
+            document.getElementById('cart-shipping').textContent = subtotal === 0 ? '₱0.00' : (shipping === 0 ? 'FREE' : formatPHP(shipping));
+            document.getElementById('cart-total').textContent = formatPHP(total);
+            document.getElementById('checkout-btn').disabled = cart.length === 0;
+        }
+
+        // Drawer Open/Close Controls
+        function toggleCart(open) {
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+            const drawer = document.getElementById('cart-drawer');
+
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // 5. CHECKOUT MODAL & PLACE ORDER FLOW
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            toggleCart(false);
+
+            const { total } = calculateTotals();
+            document.getElementById('checkout-modal-total').textContent = formatPHP(total);
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handlePlaceOrder(event) {
+            event.preventDefault();
+
+            // Gather Customer Information
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const email = document.getElementById('cust-email').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const city = document.getElementById('cust-city').value.trim();
+            const zip = document.getElementById('cust-zip').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+
+            const { subtotal, shipping, total } = calculateTotals();
+
+            // Generate Unique Order ID & Timestamp
+            const randomDigits = Math.floor(1000 + Math.random() * 9000);
+            const orderId = `#SCP-2026-${randomDigits}`;
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            }) + ' • ' + now.toLocaleTimeString('en-US', {
+                hour: 'numeric', minute: '2-digit'
+            });
+
+            // Populate Official Receipt Modal
+            document.getElementById('receipt-order-id').textContent = orderId;
+            document.getElementById('receipt-date').textContent = formattedDate;
+            document.getElementById('receipt-name').textContent = name;
+            document.getElementById('receipt-contact').textContent = `${phone} | ${email}`;
+            document.getElementById('receipt-address').textContent = `${address}, ${city} ${zip}`;
+            document.getElementById('receipt-payment').textContent = paymentMethod;
+
+            // Populate Itemized List
+            const itemsListEl = document.getElementById('receipt-items-list');
+            itemsListEl.innerHTML = cart.map(item => `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="font-semibold text-zinc-900">${item.name}</span>
+                        <span class="text-zinc-500 block text-[11px]">${item.qty} × ${formatPHP(item.price)}</span>
+                    </div>
+                    <span class="font-semibold text-zinc-900">${formatPHP(item.price * item.qty)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('receipt-subtotal').textContent = formatPHP(subtotal);
+            document.getElementById('receipt-shipping').textContent = shipping === 0 ? 'FREE' : formatPHP(shipping);
+            document.getElementById('receipt-grand-total').textContent = formatPHP(total);
+
+            // Switch from Checkout Modal to Official Receipt Modal
+            closeCheckoutModal();
+            const receiptModal = document.getElementById('receipt-modal');
+            receiptModal.classList.remove('hidden');
+            receiptModal.classList.add('flex');
+        }
+
+        function finishAndResetOrder() {
+            // Reset Cart & Form after order completion
+            cart = [];
+            updateCartUI();
+            document.getElementById('checkout-form').reset();
+
+            const receiptModal = document.getElementById('receipt-modal');
+            receiptModal.classList.add('hidden');
+            receiptModal.classList.remove('flex');
+            showToast('Order complete! Ready for your next Scentipen.');
+        }
+
+        // 6. NON-INTRUSIVE TOAST NOTIFICATION
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-zinc-900 text-white px-4 py-3 rounded-2xl shadow-lg text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full dynamic-bg-primary"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Initialize Store on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProductCards();
+            setActiveTheme('lavender');
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
